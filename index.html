@@ -4,8 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Apps and games by Lars Ghezzi – all projects at a glance.">
+  <meta name="theme-color" content="#ffcb05">
   <title>Lars Ghezzi</title>
   <link rel="icon" type="image/png" href="pic/icon.png">
+  <link rel="apple-touch-icon" href="pic/icon.png">
+  <link rel="preload" href="fonts/b612-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/b612-mono-bold.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-VMD860S21J"></script>
@@ -15,659 +19,481 @@
     gtag('js', new Date());
     gtag('config', 'G-VMD860S21J');
   </script>
+  <script>document.documentElement.className = 'js';</script>
 
   <style>
+    @font-face { font-family: "B612"; font-weight: 400; font-display: swap; src: url("fonts/b612-regular.woff2") format("woff2"); }
+    @font-face { font-family: "B612"; font-weight: 700; font-display: swap; src: url("fonts/b612-bold.woff2") format("woff2"); }
+    @font-face { font-family: "B612 Mono"; font-weight: 700; font-display: swap; src: url("fonts/b612-mono-bold.woff2") format("woff2"); }
+
     :root {
-      --bg: #070a12;
-      --bg-soft: #101624;
-      --card: rgba(255, 255, 255, 0.08);
-      --card-strong: rgba(255, 255, 255, 0.14);
-      --text: #f7f9ff;
-      --muted: #aab4c8;
-      --line: rgba(255, 255, 255, 0.16);
-      --accent: #7c5cff;
-      --accent-2: #2ee6a6;
-      --shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
-      --radius-xl: 28px;
-      --radius-lg: 22px;
-      --max-width: 1180px;
+      --yellow: #ffcb05;
+      --black: #1c1c1a;
+      --board: #141619;
+      --panel: #202429;
+      --line: #2b2f35;
+      --white: #f5f4ee;
+      --dim: #b9bdc3;
+      --side: max(48px, calc((100% - 1480px) / 2));
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
 
     body {
       margin: 0;
-      min-height: 100vh;
-      color: var(--text);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(circle at 15% 5%, rgba(124, 92, 255, 0.38), transparent 30rem),
-        radial-gradient(circle at 85% 10%, rgba(46, 230, 166, 0.22), transparent 26rem),
-        linear-gradient(135deg, #050711 0%, #101423 50%, #080b13 100%);
-      overflow-x: hidden;
+      color: var(--black);
+      background: var(--yellow);
+      font-family: "B612", Verdana, sans-serif;
+      font-size: 17px;
+      line-height: 1.4;
+      -webkit-text-size-adjust: 100%;
     }
 
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-      background-size: 44px 44px;
-      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent 75%);
+    a { color: inherit; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #2f8fe8; outline-offset: 3px; }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap;
     }
 
-    a {
-      color: inherit;
+    /* ---------- The yellow sign ---------- */
+    .sign {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 32px 48px;
+      padding: 48px var(--side) 42px;
+    }
+    .title { display: flex; align-items: center; gap: 28px; }
+    .title svg { flex: none; display: block; width: clamp(64px, 8vw, 112px); height: auto; }
+    .title h1 { margin: 0; font-size: clamp(40px, 6.6vw, 96px); line-height: 1; letter-spacing: -0.03em; }
+    .title p { margin: 12px 0 0; font-size: clamp(17px, 1.6vw, 22px); }
+
+    .gates { display: none; grid-template-columns: auto auto; gap: 16px 40px; }
+    .js .gates { display: grid; }
+    .gates button {
+      display: flex; align-items: center; gap: 12px;
+      padding: 0; border: 0; background: none;
+      font-weight: 700; line-height: 1.25; text-align: left;
+    }
+    .gates b {
+      flex: none; display: grid; place-items: center;
+      width: 56px; height: 56px;
+      color: var(--yellow); background: var(--black);
+      box-shadow: inset 0 0 0 3px var(--black);
+      font-size: 34px;
+    }
+    .gates.filtered [aria-pressed="false"] b { color: var(--black); background: transparent; }
+    .gates button:hover b { color: var(--yellow); background: #3a3a3a; }
+    .gates.filtered [aria-pressed="false"]:hover b { color: var(--yellow); }
+
+    /* ---------- The board ---------- */
+    .board { padding: 36px var(--side) 44px; color: var(--white); background: var(--board); }
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 48px; align-items: start; }
+
+    .head, .js .row {
+      display: grid;
+      grid-template-columns: 52px 298px minmax(0, 1fr) 54px 124px;
+      gap: 18px;
+      align-items: center;
+    }
+    .head { display: none; padding: 0 10px 12px; color: var(--dim); font-size: 15px; }
+    .js .head { display: grid; }
+
+    .rows { margin: 0; padding: 0; list-style: none; }
+    .row {
+      display: block; min-height: 41px; padding: 8px 10px;
+      border-top: 1px solid var(--line);
       text-decoration: none;
     }
-
-    img {
-      max-width: 100%;
-      display: block;
+    .js .row { padding: 0 10px; }
+    .row:hover { background: #1f2328; }
+    .row[aria-current] { background: #23272d; }
+    .type { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .no {
+      display: grid; place-items: center; width: 46px; height: 28px;
+      color: var(--black); background: var(--yellow); font-weight: 700;
     }
+    .remark { color: var(--yellow); }
+    .row[aria-current] .new, .row:not([aria-current]) .boarding { display: none; }
+    .boarding { display: inline-flex; align-items: center; gap: 5px; }
+    .boarding i { width: 9px; height: 9px; border-radius: 50%; background: var(--yellow); animation: lamp 1.1s infinite; }
+    .boarding i + i { margin-right: 5px; animation-delay: -0.55s; }
+    @keyframes lamp { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
 
-    .app-shot {
-      width: 100%;
-      aspect-ratio: 1024 / 500;
-      background: rgba(255, 255, 255, 0.06);
-      overflow: hidden;
+    .flaps { display: grid; grid-template-columns: repeat(var(--cols, 15), minmax(0, 1fr)); gap: 2px; }
+    .flaps i {
+      position: relative; display: grid; place-items: center; height: 28px;
+      border-radius: 2px;
+      background: linear-gradient(#30343a 0 48%, #0b0c0e 48% 52%, #262a2f 52%);
+      font: 700 18px/1 "B612 Mono", ui-monospace, Menlo, Consolas, monospace;
     }
+    .flaps i::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0, 0, 0, 0.6); }
+    .row[aria-current] .flaps { color: var(--yellow); }
 
-    .app-shot img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
+    /* ---------- The screen at the gate ---------- */
+    .screen { display: none; position: sticky; top: 24px; background: var(--panel); box-shadow: 0 0 0 8px var(--panel); }
+    .js .screen { display: block; }
+    .screen-top { display: flex; align-items: center; gap: 16px; padding: 12px 16px; color: var(--black); background: var(--yellow); font-weight: 700; }
+    .screen-top b { font-size: 44px; line-height: 1; letter-spacing: -0.02em; }
+    .screen-top span { font-size: 18px; line-height: 1.25; }
+    .screen img { display: block; width: 100%; height: auto; aspect-ratio: 1024 / 500; object-fit: cover; background: #0b0c0e; }
+    .screen-text { padding: 20px 16px 18px; }
+    .screen h2 { margin: 0; color: #ffffff; font-size: 25px; }
+    .screen .flaps i { height: 42px; font-size: 25px; }
+    .screen-type { margin: 16px 0 0; font-size: 19px; font-weight: 700; }
+    .screen-line { min-height: 50px; margin: 4px 0 20px; color: #d9dbde; line-height: 1.5; }
+    .stores { display: flex; gap: 10px; }
+    .stores a {
+      flex: 1; min-height: 52px; padding: 14px 10px;
+      color: var(--black); background: var(--yellow);
+      font-weight: 700; line-height: 24px; text-align: center; text-decoration: none;
     }
+    .stores a:hover { background: #ffe066; }
 
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      backdrop-filter: blur(18px);
-      background: rgba(7, 10, 18, 0.72);
-      border-bottom: 1px solid var(--line);
+    /* ---------- Footer ---------- */
+    .foot { display: flex; flex-wrap: wrap; gap: 6px 32px; padding: 26px var(--side) 30px; font-size: 16px; }
+    .foot a { padding: 10px 0; text-underline-offset: 4px; }
+
+    /* ---------- Smaller screens ---------- */
+    @media (max-width: 1380px) {
+      .split { grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; }
+      .head, .js .row { grid-template-columns: 44px 268px minmax(0, 1fr) 48px 112px; gap: 14px; }
+      .flaps i { font-size: 16px; }
+      .screen .flaps i { height: 36px; font-size: 21px; }
     }
-
-    .nav {
-      width: min(var(--max-width), calc(100% - 32px));
-      margin: 0 auto;
-      min-height: 78px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
+    @media (max-width: 1180px) {
+      .split { grid-template-columns: minmax(0, 1fr); }
+      .screen { order: -1; position: static; max-width: 560px; scroll-margin-top: 8px; }
     }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 0;
-    }
-
-    .header-logo {
-      width: clamp(150px, 24vw, 245px);
-      height: auto;
-      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.32));
-    }
-
-    .store-button,
-    .hero-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 999px;
-      padding: 12px 18px;
-      color: var(--text);
-      font-weight: 800;
-      letter-spacing: 0.01em;
-      background: linear-gradient(135deg, var(--accent), #5a8dff);
-      box-shadow: 0 12px 32px rgba(94, 110, 255, 0.32);
-      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
-      white-space: nowrap;
-    }
-
-    .store-button:hover,
-    .hero-button:hover,
-    .store-button:focus-visible,
-    .hero-button:focus-visible {
-      transform: translateY(-2px);
-      box-shadow: 0 18px 44px rgba(94, 110, 255, 0.42);
-      border-color: rgba(255, 255, 255, 0.44);
-      outline: none;
-    }
-
-    .hero {
-      width: min(var(--max-width), calc(100% - 32px));
-      margin: 0 auto;
-      padding: clamp(46px, 8vw, 92px) 0 clamp(22px, 5vw, 48px);
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
-      gap: clamp(28px, 6vw, 70px);
-      align-items: center;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      width: fit-content;
-      margin: 0 0 18px;
-      padding: 8px 12px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.06);
-      font-weight: 700;
-      font-size: 0.9rem;
-    }
-
-    .eyebrow::before {
-      content: "";
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--accent-2);
-      box-shadow: 0 0 22px var(--accent-2);
-    }
-
-    .hero h1 {
-      margin: 0;
-      font-size: clamp(2.5rem, 7vw, 5.9rem);
-      line-height: 0.95;
-      letter-spacing: -0.075em;
-    }
-
-    .hero h1 span {
-      display: block;
-      color: transparent;
-      background: linear-gradient(135deg, #ffffff 10%, #b9c6ff 48%, #7cffd4 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-    }
-
-    .hero-copy {
-      max-width: 650px;
-      margin: 22px 0 0;
-      color: var(--muted);
-      font-size: clamp(1.05rem, 2vw, 1.25rem);
-      line-height: 1.65;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 30px;
-      align-items: center;
-    }
-
-    .secondary-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 48px;
-      padding: 0 16px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.05);
-      font-weight: 800;
-      transition: background 180ms ease, color 180ms ease, transform 180ms ease;
-    }
-
-    .secondary-link:hover,
-    .secondary-link:focus-visible {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.1);
-      transform: translateY(-2px);
-      outline: none;
-    }
-
-    .apps-section {
-      width: min(var(--max-width), calc(100% - 32px));
-      margin: 0 auto;
-      padding: clamp(18px, 5vw, 50px) 0 clamp(56px, 8vw, 96px);
-    }
-
-    .section-heading {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 22px;
-      margin-bottom: 24px;
-    }
-
-    .section-heading h2 {
-      margin: 0;
-      font-size: clamp(2rem, 4vw, 3.5rem);
-      line-height: 1;
-      letter-spacing: -0.05em;
-    }
-
-    .section-heading p {
-      max-width: 420px;
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-
-    .apps-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-      gap: clamp(16px, 2.4vw, 24px);
-    }
-
-    .app-card {
-      position: relative;
-      isolation: isolate;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      background: var(--card);
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.24);
-      transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
-    }
-
-    .app-card:hover,
-    .app-card:focus-within {
-      transform: translateY(-6px);
-      border-color: rgba(255, 255, 255, 0.38);
-      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.34);
-    }
-
-    .app-card a {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      color: var(--text);
-    }
-
-    .app-card img {
-      transition: filter 260ms ease;
-    }
-
-    .app-card:hover img,
-    .app-card:focus-within img {
-      filter: saturate(1.12);
-    }
-
-    .app-info {
-      margin-top: auto;
-      padding: 18px 20px 20px;
-      background: linear-gradient(180deg, rgba(16, 22, 36, 0.82), rgba(7, 10, 18, 0.96));
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .app-info h3 {
-      margin: 0 0 10px;
-      font-size: 1.22rem;
-      line-height: 1.1;
-      letter-spacing: -0.025em;
-    }
-
-    .app-info span {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: #dce4ff;
-      font-size: 0.92rem;
-      font-weight: 800;
-    }
-
-    .app-info span::after {
-      content: "→";
-      transition: transform 180ms ease;
-    }
-
-    .app-card:hover .app-info span::after,
-    .app-card:focus-within .app-info span::after {
-      transform: translateX(4px);
-    }
-
-    .site-footer {
-      border-top: 1px solid var(--line);
-      background: rgba(7, 10, 18, 0.72);
-    }
-
-    .footer-inner {
-      width: min(var(--max-width), calc(100% - 32px));
-      margin: 0 auto;
-      padding: 26px 0;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px 22px;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .footer-link {
-      color: var(--text);
-      font-weight: 800;
-      text-decoration: underline;
-      text-decoration-color: rgba(255, 255, 255, 0.28);
-      text-underline-offset: 4px;
-    }
-
-    .footer-link:hover,
-    .footer-link:focus-visible {
-      text-decoration-color: var(--accent-2);
-      outline: none;
-    }
-
-    @media (max-width: 860px) {
-      .hero {
-        grid-template-columns: 1fr;
-      }
-
-      .section-heading {
-        align-items: start;
-        flex-direction: column;
-      }
-    }
-
-    @media (max-width: 620px) {
-      .nav {
-        min-height: 68px;
-        width: min(100% - 24px, var(--max-width));
-      }
-
-      .store-button {
-        padding: 10px 14px;
-      }
-
-      .hero,
-      .apps-section,
-      .footer-inner {
-        width: min(100% - 24px, var(--max-width));
-      }
-
-      .hero {
-        padding-top: 28px;
-      }
-
-      .hero-actions {
-        align-items: stretch;
-        flex-direction: column;
-      }
-
-      .hero-button,
-      .secondary-link {
-        width: 100%;
-      }
-
-      .apps-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .footer-inner {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-    }
-
-    @media (max-width: 420px) {
-      .header-logo {
-        width: 116px;
-      }
-
-      .nav {
-        gap: 8px;
-        width: min(100% - 20px, var(--max-width));
-      }
-
-      .store-button {
-        padding: 8px 10px;
-        font-size: 0.88rem;
-      }
-    }
-
-    @media (max-width: 340px) {
-      .header-logo {
-        width: 104px;
-      }
-
-      .store-button {
-        padding: 7px 9px;
-      }
+    @media (max-width: 760px) {
+      :root { --side: 20px; }
+      .gates { width: 100%; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+      .js .head, .js .row time, .js .row .type, .js .row .remark { display: none; }
+      .js .row { min-height: 44px; grid-template-columns: minmax(0, 1fr) 50px; gap: 10px; }
+      .flaps i { font-size: 15px; }
+      .screen .flaps i { height: 34px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        scroll-behavior: auto !important;
-        transition: none !important;
-        animation: none !important;
-      }
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <nav class="nav" aria-label="Main navigation">
-      <a class="brand" href="index.html" aria-label="Lars Ghezzi homepage">
-        <img src="pic/logo.png" alt="Lars Ghezzi" class="header-logo">
-      </a>
-      <a href="redirect.html" class="store-button">Store</a>
-    </nav>
-  </header>
 
-  <main>
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-content">
-        <p class="eyebrow">Indie Apps & Games</p>
-        <h1 id="hero-title">All apps <span>at a glance.</span></h1>
-        <p class="hero-copy">Discover strategy, tycoon, puzzle and focus apps.</p>
-        <div class="hero-actions">
-          <a href="#apps" class="hero-button">Discover apps</a>
-          <a href="redirect.html" class="secondary-link">Go to Store</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="apps-section" id="apps" aria-labelledby="apps-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Portfolio</p>
-          <h2 id="apps-title">Apps & Games</h2>
-        </div>
-      </div>
-
-      <div class="apps-grid">
-        <article class="app-card">
-          <a href="govcraft.html">
-            <div class="app-shot"><img src="pic/govcraft.png" alt="GovCraft: President Simulator" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>GovCraft</h3>
-              <span>President Simulator</span>
-            </div>
-          </a>
-        </article>
-		<article class="app-card">
-          <a href="dartstar.html">
-            <div class="app-shot"><img src="pic/dartstar.png" alt="Darts Star: World Champion" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>Dart Star</h3>
-              <span>Player Career</span>
-            </div>
-          </a>
-        </article>
-        <article class="app-card">
-          <a href="skyempire.html">
-            <div class="app-shot"><img src="pic/skyempire.png" alt="Sky Empire: Airline Tycoon" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>Sky Empire</h3>
-              <span>Airline Tycoon</span>
-            </div>
-          </a>
-        </article>
-        <article class="app-card">
-          <a href="musictycoon.html">
-            <div class="app-shot"><img src="pic/musictycoon.png" alt="Music Tycoon" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>Music Tycoon</h3>
-              <span>Label Manager</span>
-            </div>
-          </a>
-        </article>
-        <article class="app-card">
-          <a href="yourhonor.html">
-            <div class="app-shot"><img src="pic/honor.png" alt="Your Honor" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>Your Honor</h3>
-              <span>Judge Simulator</span>
-            </div>
-          </a>
-        </article>
-        <article class="app-card">
-          <a href="wardentycoon.html">
-            <div class="app-shot"><img src="pic/warden.png" alt="Warden Tycoon" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>Warden Tycoon</h3>
-              <span>Prison Manager</span>
-            </div>
-          </a>
-        </article>
-		<article class="app-card">
-          <a href="airport.html">
-            <div class="app-shot"><img src="pic/airport.png" alt="Airport Manager" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>Airport Manager</h3>
-              <span>Tycoon Builder</span>
-            </div>
-          </a>
-        </article>
-		<article class="app-card">
-          <a href="hotelempire.html">
-            <div class="app-shot"><img src="pic/hotelempire.png" alt="Hotel Empire" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>Hotel Empire</h3>
-              <span>Tycoon Manager</span>
-            </div>
-          </a>
-        </article>
-		<article class="app-card">
-          <a href="snowline.html">
-            <div class="app-shot"><img src="pic/snowline.png" alt="SnowLine" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>SnowLine</h3>
-              <span>Ski Resort Tycoon</span>
-            </div>
-          </a>
-        </article>
-        <article class="app-card">
-          <a href="conclave.html">
-            <div class="app-shot"><img src="pic/conclave.png" alt="Conclave" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>Conclave</h3>
-              <span>Pope Simulator</span>
-            </div>
-          </a>
-        </article>
-        <article class="app-card">
-          <a href="mayorsim.html">
-            <div class="app-shot"><img src="pic/mayorsim.png" alt="Mayor Sim" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>Mayor Sim</h3>
-              <span>Run your city</span>
-            </div>
-          </a>
-        </article>
-        <article class="app-card">
-          <a href="spacetrader.html">
-            <div class="app-shot"><img src="pic/spacetrader.png" alt="Stellar Dealer" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>Stellar Dealer</h3>
-              <span>Space Trader</span>
-            </div>
-          </a>
-        </article>
-        <article class="app-card">
-          <a href="electioncraft.html">
-            <div class="app-shot"><img src="pic/electioncraft.png" alt="ElectionCraft: Campaign Manager" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>ElectionCraft</h3>
-              <span>Campaign Manager</span>
-            </div>
-          </a>
-        </article>
-        <article class="app-card">
-          <a href="loop-looters.html">
-            <div class="app-shot"><img src="pic/loop_looters.png" alt="Loop Looters: Echo Hunt" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>Loop Looters</h3>
-              <span>Echo Hunt</span>
-            </div>
-          </a>
-        </article>
-        <article class="app-card">
-          <a href="foldings.html">
-            <div class="app-shot"><img src="pic/foldings.png" alt="Foldings: Puzzle Runner" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>Foldings</h3>
-              <span>Puzzle Runner</span>
-            </div>
-          </a>
-        </article>
-        <article class="app-card">
-          <a href="airlineops.html">
-            <div class="app-shot"><img src="pic/airops.png" alt="AirlineOps: Schedule Manager" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>AirlineCeo</h3>
-              <span>Schedule Manager</span>
-            </div>
-          </a>
-        </article>
-        <article class="app-card">
-          <a href="focus-king.html">
-            <div class="app-shot"><img src="pic/king.png" alt="Focus King" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>Focus King</h3>
-              <span>Stay sharp, King</span>
-            </div>
-          </a>
-        </article>
-        <article class="app-card">
-          <a href="focus-queen.html">
-            <div class="app-shot"><img src="pic/queen.png" alt="Focus Queen" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>Focus Queen</h3>
-              <span>Stay slay, Queen</span>
-            </div>
-          </a>
-        </article>
-        <article class="app-card">
-          <a href="focus-garden.html">
-            <div class="app-shot"><img src="pic/garden.png" alt="Focus Garden" loading="lazy" width="1024" height="500"></div>
-            <div class="app-info">
-              <h3>Focus Garden</h3>
-              <span>Grow with focus</span>
-            </div>
-          </a>
-        </article>
-
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <p><a href="privacy-policy.html" class="footer-link">Privacy Policy</a></p>
-      <p><a href="terms.html" class="footer-link">Terms of Use</a></p>
-      <p><span>Contact:</span> <a href="mailto:support.larsghezzi@gmail.com" class="footer-link">support.larsghezzi@gmail.com</a></p>
+<header class="sign">
+  <div class="title">
+    <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true"><rect width="112" height="112" fill="#1c1c1a"/><path transform="translate(56 56) rotate(45)" fill="#ffcb05" d="M0-40C4.600-40 6.600-34 6.600-28V-12L38 9V17L6.600 7V24L16 31.500V37.500L0 33L-16 37.500V31.500L-6.600 24V7L-38 17V9L-6.600-12V-28C-6.600-34-4.600-40 0-40Z"/></svg>
+    <div>
+      <h1>Departures</h1>
+      <p><span id="count">19</span> games by Lars Ghezzi. Pick a destination.</p>
     </div>
-  </footer>
+  </div>
+  <div class="gates" id="gates" role="group" aria-label="Filter by gate">
+    <button type="button" data-gate="A" aria-pressed="false"><b>A</b> <span>Politics and law</span></button>
+    <button type="button" data-gate="B" aria-pressed="false"><b>B</b> <span>Tycoons</span></button>
+    <button type="button" data-gate="C" aria-pressed="false"><b>C</b> <span>Arcade and puzzle</span></button>
+    <button type="button" data-gate="D" aria-pressed="false"><b>D</b> <span>Focus</span></button>
+  </div>
+</header>
+
+<main class="board">
+  <div class="split">
+    <div>
+      <div class="head" aria-hidden="true"><span>Since</span><span>Destination</span><span>Game type</span><span>Gate</span><span>Remarks</span></div>
+
+      <!--
+        ADD A GAME: copy one <li> block, paste it at the top and change the values.
+          href        the game's redirect page
+          data-gate   A Politics and law, B Tycoons, C Arcade and puzzle, D Focus
+          data-date   release date as YEAR-MONTH-DAY
+          data-pic    picture, 1024 x 500 pixels
+          data-ios / data-play   store links (leave one out and its button disappears)
+          data-text   one short sentence for the screen at the gate
+        Gate numbers, the number of games and the "New" remark update by themselves.
+      -->
+      <ul class="rows" id="rows" aria-label="Games">
+        <li><a class="row" href="snowline.html" data-gate="B" data-date="2026-12-09" data-pic="pic/snowline.png"
+          data-ios="https://apps.apple.com/us/app/snowline-ski-resort-tycoon/id6844687601"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.snowline"
+          data-text="Run one company. Share one valley.">
+          <b>SnowLine</b> <span>Ski Resort Tycoon</span></a></li>
+        <li><a class="row" href="airport.html" data-gate="B" data-date="2026-12-07" data-pic="pic/airport.png"
+          data-ios="https://apps.apple.com/de/app/airport-manager-tycoon-builder/id6839100279"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.airporttycoon"
+          data-text="Grow a small airfield into an international hub.">
+          <b>Airport Manager</b> <span>Tycoon Builder</span></a></li>
+        <li><a class="row" href="dartstar.html" data-gate="C" data-date="2026-11-03" data-pic="pic/dartstar.png"
+          data-ios="https://apps.apple.com/de/app/darts-star-world-champion/id6818799647"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.dartstar"
+          data-text="Swipe to throw, train hard and rise to world champion.">
+          <b>Darts Star</b> <span>Player Career</span></a></li>
+        <li><a class="row" href="hotelempire.html" data-gate="B" data-date="2026-09-01" data-pic="pic/hotelempire.png"
+          data-ios="https://apps.apple.com/de/app/hotel-empire-tycoon-manager/id6806598506"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.hotelempire"
+          data-text="Design luxury hotels and expand across the city.">
+          <b>Hotel Empire</b> <span>Tycoon Manager</span></a></li>
+        <li><a class="row" href="electioncraft.html" data-gate="A" data-date="2026-06-05" data-pic="pic/electioncraft.png"
+          data-ios="https://apps.apple.com/de/app/electioncraft-campaignmanager/id6775523865"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.electioncraft"
+          data-text="Debates, swing states, election night: run the campaign.">
+          <b>ElectionCraft</b> <span>Campaign Manager</span></a></li>
+        <li><a class="row" href="spacetrader.html" data-gate="B" data-date="2026-06-02" data-pic="pic/spacetrader.png"
+          data-ios="https://apps.apple.com/de/app/stellar-dealer-space-trader/id6775421447"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.spacetrader"
+          data-text="Trade across 16 worlds, dodge pirates, upgrade your ship.">
+          <b>Stellar Dealer</b> <span>Space Trader</span></a></li>
+        <li><a class="row" href="conclave.html" data-gate="A" data-date="2026-05-25" data-pic="pic/conclave.png"
+          data-ios="https://apps.apple.com/de/app/conclave-pope-simulator/id6770325623"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.popesimulator"
+          data-text="You are the new Pope. Now survive your own cardinals.">
+          <b>Conclave</b> <span>Pope Simulator</span></a></li>
+        <li><a class="row" href="mayorsim.html" data-gate="A" data-date="2026-05-25" data-pic="pic/mayorsim.png"
+          data-ios="https://apps.apple.com/de/app/mayor-simulator-run-your-city/id6770686252"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.mayorsim"
+          data-text="Swipe decisions, build your city, win re-election.">
+          <b>Mayor Simulator</b> <span>Run your city</span></a></li>
+        <li><a class="row" href="yourhonor.html" data-gate="A" data-date="2026-05-25" data-pic="pic/honor.png"
+          data-ios="https://apps.apple.com/de/app/your-honor-judge-simulator/id6770559149"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.yourhonor"
+          data-text="Read the case, examine the evidence, deliver your verdict.">
+          <b>Your Honor</b> <span>Judge Simulator</span></a></li>
+        <li><a class="row" href="musictycoon.html" data-gate="B" data-date="2026-05-25" data-pic="pic/musictycoon.png"
+          data-ios="https://apps.apple.com/de/app/music-tycoon-label-manager/id6770519881"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.musictycoon"
+          data-text="Sign artists, release songs, plan tours and climb the charts.">
+          <b>Music Tycoon</b> <span>Label Manager</span></a></li>
+        <li><a class="row" href="wardentycoon.html" data-gate="B" data-date="2026-05-25" data-pic="pic/warden.png"
+          data-ios="https://apps.apple.com/de/app/warden-tycoon-prison-manager/id6772315841"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.wardentycoon"
+          data-text="Build, manage and expand your own prison.">
+          <b>Warden Tycoon</b> <span>Prison Manager</span></a></li>
+        <li><a class="row" href="loop-looters.html" data-gate="C" data-date="2026-05-17" data-pic="pic/loop_looters.png"
+          data-ios="https://apps.apple.com/de/app/loop-looters-echo-hunt/id6768355627"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.loop_looters"
+          data-text="Plan clever heists with echoes of your own past runs.">
+          <b>Loop Looters</b> <span>Echo Hunt</span></a></li>
+        <li><a class="row" href="foldings.html" data-gate="C" data-date="2026-05-17" data-pic="pic/foldings.png"
+          data-ios="https://apps.apple.com/de/app/foldings-puzzle-runner/id6768348825"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.foldings"
+          data-text="Fold the paper world and find the path.">
+          <b>Foldings</b> <span>Puzzle Runner</span></a></li>
+        <li><a class="row" href="govcraft.html" data-gate="A" data-date="2026-04-20" data-pic="pic/govcraft.png"
+          data-ios="https://apps.apple.com/de/app/govcraft-president-simulator/id6762558592"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.govcraft"
+          data-text="Set policies, manage the budget and win over voters.">
+          <b>GovCraft</b> <span>President Simulator</span></a></li>
+        <li><a class="row" href="skyempire.html" data-gate="B" data-date="2026-04-01" data-pic="pic/skyempire.png"
+          data-ios="https://apps.apple.com/de/app/sky-empire-air-tycoon-manager/id6761630409"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.skyempire"
+          data-text="Manage routes, fleets and profits worldwide.">
+          <b>Sky Empire</b> <span>Airline Tycoon</span></a></li>
+        <li><a class="row" href="focus-king.html" data-gate="D" data-date="2026-03-24" data-pic="pic/king.png"
+          data-ios="https://apps.apple.com/de/app/focus-king-stay-sharp-king/id6759491003"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.focusking"
+          data-text="A focus timer to rule your time.">
+          <b>Focus King</b> <span>Stay sharp, King</span></a></li>
+        <li><a class="row" href="focus-queen.html" data-gate="D" data-date="2026-03-22" data-pic="pic/queen.png"
+          data-ios="https://apps.apple.com/de/app/focus-queen-stay-slay-queen/id6759491117"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.focusqueen"
+          data-text="A focus timer with a crown on it.">
+          <b>Focus Queen</b> <span>Stay slay, Queen</span></a></li>
+        <li><a class="row" href="airlineops.html" data-gate="B" data-date="2026-03-16" data-pic="pic/airops.png"
+          data-ios="https://apps.apple.com/de/app/airlineops-schedule-manager/id6759453643"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.airops"
+          data-text="Master the schedule. Conquer the chaos.">
+          <b>AirlineCEO</b> <span>Schedule Manager</span></a></li>
+        <li><a class="row" href="focus-garden.html" data-gate="D" data-date="2026-03-15" data-pic="pic/garden.png"
+          data-ios="https://apps.apple.com/de/app/focus-garden-time-your-growth/id6759491081"
+          data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.focusgarden"
+          data-text="Stay focused and watch your garden grow.">
+          <b>Focus Garden</b> <span>Grow with focus</span></a></li>
+      </ul>
+    </div>
+
+    <!-- The screen at the gate: filled in by the script below -->
+    <aside class="screen" id="screen" aria-live="polite">
+      <div class="screen-top"><b id="s-gate"></b> <span id="s-zone"></span></div>
+      <img id="s-pic" alt="" width="1024" height="500">
+      <div class="screen-text">
+        <h2><span class="sr-only" id="s-name"></span><span class="flaps" id="s-flaps" aria-hidden="true"></span></h2>
+        <p class="screen-type" id="s-type"></p>
+        <p class="screen-line" id="s-line"></p>
+        <div class="stores">
+          <a id="s-ios" data-store="App Store">App Store</a>
+          <a id="s-play" data-store="Google Play">Google Play</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="foot">
+  <a href="privacy-policy.html">Privacy Policy</a>
+  <a href="terms.html">Terms of Use</a>
+  <a href="mailto:support.larsghezzi@gmail.com">support.larsghezzi@gmail.com</a>
+</footer>
+
+<script>
+(() => {
+  const NEW_FOR_DAYS = 45;   // how long a game shows "New"
+  const FLIP_SPEED = 42;     // milliseconds per letter
+  const ALPHABET = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  const $ = (id) => document.getElementById(id);
+  const gateBox = $('gates');
+  const gateScreen = $('screen');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const stacked = matchMedia('(max-width: 1180px)');
+  const make = (tag, className, text) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = text;
+    return el;
+  };
+
+  // ---------- Read the games from the list above ----------
+  const zones = {};
+  gateBox.querySelectorAll('button').forEach((b) => { zones[b.dataset.gate] = b.querySelector('span').textContent; });
+
+  const perGate = {};
+  const games = [...document.querySelectorAll('.row')].map((row) => {
+    const { gate, date, pic, ios, play, text } = row.dataset;
+    const [year, month, day] = date.split('-').map(Number);
+    perGate[gate] = (perGate[gate] || 0) + 1;
+    return {
+      row, gate, pic, ios, play, text,
+      id: row.getAttribute('href').replace(/\.html$/, ''),
+      name: row.querySelector('b').textContent.trim(),
+      type: row.querySelector('span').textContent.trim(),
+      no: gate + perGate[gate],
+      date, month: MONTHS[month - 1],
+      isNew: Date.now() - new Date(year, month - 1, day) < NEW_FOR_DAYS * 86400000
+    };
+  });
+  $('count').textContent = games.length;
+
+  // ---------- Split-flap letters ----------
+  const columns = Math.max(15, ...games.map((g) => g.name.length));
+  document.documentElement.style.setProperty('--cols', columns);
+
+  const flapBoard = (box) => {
+    const cells = Array.from({ length: columns }, () => box.appendChild(make('i')));
+    return { cells, shown: cells.map(() => ' '), goal: ' '.repeat(columns) };
+  };
+  const moving = new Set();
+  let timer = 0;
+
+  // Every flap turns one letter further per tick until it shows the right one, like the real thing.
+  const tick = () => {
+    moving.forEach((b) => {
+      let done = true;
+      b.cells.forEach((cell, i) => {
+        const want = b.goal[i];
+        if (b.shown[i] === want) return;
+        const next = ALPHABET.includes(want) ? ALPHABET[(ALPHABET.indexOf(b.shown[i]) + 1) % ALPHABET.length] : want;
+        b.shown[i] = cell.textContent = next;
+        if (next !== want) done = false;
+      });
+      if (done) moving.delete(b);
+    });
+    if (!moving.size) { clearInterval(timer); timer = 0; }
+  };
+  const flipTo = (b, text, shuffle) => {
+    b.goal = text.toUpperCase().padEnd(columns).slice(0, columns);
+    if (calm.matches) {
+      b.cells.forEach((cell, i) => { b.shown[i] = cell.textContent = b.goal[i]; });
+      moving.delete(b);
+      return;
+    }
+    if (shuffle) b.cells.forEach((cell, i) => { b.shown[i] = cell.textContent = ALPHABET[Math.floor(Math.random() * ALPHABET.length)]; });
+    moving.add(b);
+    if (!timer) timer = setInterval(tick, FLIP_SPEED);
+  };
+
+  // ---------- Build the rows ----------
+  games.forEach((g) => {
+    const since = make('time', '', g.month);
+    since.dateTime = g.date;
+    const flaps = make('span', 'flaps');
+    const remark = make('span', 'remark');
+    const boarding = make('span', 'boarding');
+    boarding.append(make('i'), make('i'), 'Boarding');
+    remark.append(boarding);
+    if (g.isNew) remark.append(make('span', 'new', 'New'));
+
+    g.row.replaceChildren(since, flaps, make('span', 'type', g.type), make('span', 'no', g.no), remark);
+    g.row.setAttribute('aria-label', g.name + ', ' + g.type + ', gate ' + g.no + (g.isNew ? ', new' : ''));
+    g.flaps = flapBoard(flaps);
+
+    const preload = () => { new Image().src = g.pic; };
+    g.row.addEventListener('pointerenter', preload, { once: true });
+    g.row.addEventListener('focus', preload, { once: true });
+    g.row.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // open in a new tab as usual
+      e.preventDefault();
+      show(g, true);
+    });
+  });
+
+  // ---------- The screen at the gate ----------
+  const title = flapBoard($('s-flaps'));
+  let current = null;
+
+  const show = (g, byHand) => {
+    if (current) current.row.removeAttribute('aria-current');
+    current = g;
+    g.row.setAttribute('aria-current', 'true');
+
+    $('s-gate').textContent = g.no;
+    $('s-zone').textContent = zones[g.gate];
+    $('s-pic').src = g.pic;
+    $('s-pic').alt = g.name + ', ' + g.type;
+    $('s-name').textContent = g.name;
+    $('s-type').textContent = g.type;
+    $('s-line').textContent = g.text;
+    [['s-ios', g.ios], ['s-play', g.play]].forEach(([id, url]) => {
+      $(id).hidden = !url;
+      if (url) $(id).href = url;
+    });
+    flipTo(title, g.name);
+
+    if (!byHand) return;
+    history.replaceState(null, '', '#' + g.id);   // larsghezzi.com/#conclave opens Conclave directly
+    if (stacked.matches) gateScreen.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+  };
+
+  // ---------- Filter by gate ----------
+  gateBox.addEventListener('click', (e) => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    const gate = button.getAttribute('aria-pressed') === 'true' ? '' : button.dataset.gate;
+    gateBox.classList.toggle('filtered', !!gate);
+    gateBox.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.gate === gate)));
+    const visible = games.filter((g) => {
+      const on = !gate || g.gate === gate;
+      g.row.parentElement.hidden = !on;
+      if (on) flipTo(g.flaps, g.name, true);
+      return on;
+    });
+    show(visible[0]);
+  });
+
+  // ---------- Analytics: which game, which store ----------
+  document.querySelectorAll('.stores a').forEach((a) => a.addEventListener('click', () => {
+    if (typeof gtag === 'function') gtag('event', 'store_click', { game: current.name, store: a.dataset.store });
+  }));
+
+  // ---------- Start ----------
+  const fromAddress = () => games.find((g) => g.id === location.hash.slice(1));
+  addEventListener('hashchange', () => { const g = fromAddress(); if (g) show(g); });
+  games.forEach((g) => flipTo(g.flaps, g.name, true));
+  flipTo(title, '', true);
+  show(fromAddress() || games[0]);
+})();
+</script>
 </body>
 </html>
