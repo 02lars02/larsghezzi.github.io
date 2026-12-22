@@ -94,7 +94,7 @@
 
     .head, .js .row {
       display: grid;
-      grid-template-columns: 52px 298px minmax(0, 1fr) 54px 124px;
+      grid-template-columns: 92px 298px minmax(0, 1fr) 54px 124px;
       gap: 18px;
       align-items: center;
     }
@@ -112,7 +112,7 @@
     .row[aria-current] { background: #23272d; }
     .type { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .no {
-      display: grid; place-items: center; width: 46px; height: 28px;
+      display: grid; place-items: center; width: 48px; height: 28px;
       color: var(--black); background: var(--yellow); font-weight: 700;
     }
     .remark { color: var(--yellow); }
@@ -159,21 +159,43 @@
     /* ---------- Smaller screens ---------- */
     @media (max-width: 1380px) {
       .split { grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; }
-      .head, .js .row { grid-template-columns: 44px 268px minmax(0, 1fr) 48px 112px; gap: 14px; }
+      .head, .js .row { grid-template-columns: 86px 268px minmax(0, 1fr) 48px 112px; gap: 14px; }
       .flaps i { font-size: 16px; }
       .screen .flaps i { height: 36px; font-size: 21px; }
     }
     @media (max-width: 1180px) {
       .split { grid-template-columns: minmax(0, 1fr); }
-      .screen { order: -1; position: static; max-width: 560px; scroll-margin-top: 8px; }
+      .screen { position: static; max-width: 560px; margin: 0 auto 12px; box-shadow: none; }
+      .js .row { min-height: 52px; }
+      .row[aria-current] { border-bottom: 2px solid var(--yellow); }
     }
-    @media (max-width: 760px) {
-      :root { --side: 20px; }
-      .gates { width: 100%; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
-      .js .head, .js .row time, .js .row .type, .js .row .remark { display: none; }
-      .js .row { min-height: 44px; grid-template-columns: minmax(0, 1fr) 50px; gap: 10px; }
-      .flaps i { font-size: 15px; }
-      .screen .flaps i { height: 34px; }
+    @media (max-width: 800px) {
+      :root { --side: clamp(12px, 4vw, 24px); }
+      .sign { padding-block: 24px; gap: 22px; }
+      .title { gap: 14px; align-items: flex-start; }
+      .title svg { width: 50px; }
+      .title h1 { font-size: clamp(32px, 9vw, 54px); }
+      .title p { margin-top: 6px; font-size: 15px; }
+      .gates { width: 100%; grid-template-columns: 1.2fr 1fr; gap: 12px; }
+      .gates button { font-size: 15px; gap: 9px; }
+      .gates b { width: 44px; height: 44px; font-size: 26px; }
+      .board { padding-block: 14px 22px; }
+      .js .head, .js .row .type, .js .row .remark { display: none; }
+      .js .row { padding: 0; grid-template-columns: 36px minmax(0, 1fr) 40px 12px; gap: 6px; }
+      .row time { font-size: 13px; line-height: 1.2; color: var(--dim); }
+      .row::after { content: ""; width: 8px; height: 8px; border: solid var(--dim); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+      .row[aria-current]::after { transform: translateY(2px) rotate(225deg); border-color: var(--yellow); }
+      .no { width: 100%; font-size: 15px; }
+      .flaps { gap: 1px; }
+      .flaps i { font-size: clamp(12px, 3.9vw, 18px); }
+      .screen .flaps i { height: 34px; font-size: clamp(16px, 5vw, 22px); }
+      .screen-top { padding: 10px 12px; gap: 12px; }
+      .screen-top b { font-size: 30px; }
+      .screen-top span, .screen-line, .foot { font-size: 15px; }
+      .screen-text { padding: 14px 12px; }
+      .screen-line { min-height: 0; margin-bottom: 14px; }
+      .stores a { font-size: 15px; padding-inline: 4px; }
+      .foot { gap: 0 20px; overflow-wrap: anywhere; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -359,21 +381,26 @@
   const zones = {};
   gateBox.querySelectorAll('button').forEach((b) => { zones[b.dataset.gate] = b.querySelector('span').textContent; });
 
-  const perGate = {};
+
   const games = [...document.querySelectorAll('.row')].map((row) => {
     const { gate, date, pic, ios, play, text } = row.dataset;
     const [year, month, day] = date.split('-').map(Number);
-    perGate[gate] = (perGate[gate] || 0) + 1;
     return {
       row, gate, pic, ios, play, text,
       id: row.getAttribute('href').replace(/\.html$/, ''),
       name: row.querySelector('b').textContent.trim(),
       type: row.querySelector('span').textContent.trim(),
-      no: gate + perGate[gate],
-      date, month: MONTHS[month - 1],
+      date, since: MONTHS[month - 1] + ' ' + year,
       isNew: Date.now() - new Date(year, month - 1, day) < NEW_FOR_DAYS * 86400000
     };
   });
+  // The board is newest first. Reverse before sorting to preserve that order for ties.
+  const perGate = {};
+  [...games].reverse().sort((a, b) => a.date.localeCompare(b.date))
+    .forEach((g) => {
+      perGate[g.gate] = (perGate[g.gate] || 0) + 1;
+      g.no = g.gate + perGate[g.gate];
+    });
   $('count').textContent = games.length;
 
   // ---------- Split-flap letters ----------
@@ -416,7 +443,7 @@
 
   // ---------- Build the rows ----------
   games.forEach((g) => {
-    const since = make('time', '', g.month);
+    const since = make('time', '', g.since);
     since.dateTime = g.date;
     const flaps = make('span', 'flaps');
     const remark = make('span', 'remark');
@@ -426,7 +453,7 @@
     if (g.isNew) remark.append(make('span', 'new', 'New'));
 
     g.row.replaceChildren(since, flaps, make('span', 'type', g.type), make('span', 'no', g.no), remark);
-    g.row.setAttribute('aria-label', g.name + ', ' + g.type + ', gate ' + g.no + (g.isNew ? ', new' : ''));
+    g.row.setAttribute('aria-label', g.name + ', ' + g.type + ', ' + g.since + ', gate ' + g.no + (g.isNew ? ', new' : ''));
     g.flaps = flapBoard(flaps);
 
     const preload = () => { new Image().src = g.pic; };
@@ -435,6 +462,11 @@
     g.row.addEventListener('click', (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // open in a new tab as usual
       e.preventDefault();
+      if (stacked.matches && current === g) {
+        closeDetails();
+        history.replaceState(null, '', location.pathname + location.search);
+        return;
+      }
       show(g, true);
     });
   });
@@ -443,7 +475,26 @@
   const title = flapBoard($('s-flaps'));
   let current = null;
 
+  const split = gateScreen.parentElement;
+  const closeDetails = () => {
+    if (current) {
+      current.row.removeAttribute('aria-current');
+      current.row.setAttribute('aria-expanded', 'false');
+    }
+    current = null;
+    gateScreen.hidden = true;
+  };
+
   const show = (g, byHand) => {
+    // Keep the tapped row in place when a panel above it closes.
+    const inline = stacked.matches;
+    const top = inline && byHand ? g.row.getBoundingClientRect().top : null;
+    if (inline) {
+      closeDetails();
+      g.row.after(gateScreen);
+      g.row.setAttribute('aria-expanded', 'true');
+    }
+    gateScreen.hidden = false;
     if (current) current.row.removeAttribute('aria-current');
     current = g;
     g.row.setAttribute('aria-current', 'true');
@@ -463,7 +514,10 @@
 
     if (!byHand) return;
     history.replaceState(null, '', '#' + g.id);   // larsghezzi.com/#conclave opens Conclave directly
-    if (stacked.matches) gateScreen.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+    if (inline) {
+      const target = Math.min(top, Math.max(8, innerHeight - g.row.offsetHeight - gateScreen.offsetHeight - 12));
+      window.scrollBy(0, g.row.getBoundingClientRect().top - target);
+    }
   };
 
   // ---------- Filter by gate ----------
@@ -479,7 +533,9 @@
       if (on) flipTo(g.flaps, g.name, true);
       return on;
     });
-    show(visible[0]);
+    if (stacked.matches) closeDetails();
+    else show(visible[0]);
+    history.replaceState(null, '', location.pathname + location.search);
   });
 
   // ---------- Analytics: which game, which store ----------
@@ -489,10 +545,36 @@
 
   // ---------- Start ----------
   const fromAddress = () => games.find((g) => g.id === location.hash.slice(1));
-  addEventListener('hashchange', () => { const g = fromAddress(); if (g) show(g); });
+  const layout = () => {
+    games.forEach(({row}) => {
+      if (stacked.matches) {
+        row.setAttribute('aria-expanded', 'false');
+        row.setAttribute('aria-controls', 'screen');
+      } else {
+        row.removeAttribute('aria-expanded');
+        row.removeAttribute('aria-controls');
+      }
+    });
+    if (!stacked.matches) split.append(gateScreen);
+    if (stacked.matches && !fromAddress()) closeDetails();
+    else show(current || fromAddress() || games.find(g => !g.row.parentElement.hidden));
+  };
+  const openAddress = () => {
+    const g = fromAddress();
+    if (!g) return;
+    if (g.row.parentElement.hidden) {
+      gateBox.classList.remove('filtered');
+      gateBox.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      games.forEach(game => { game.row.parentElement.hidden = false; });
+    }
+    show(g);
+    if (stacked.matches) g.row.scrollIntoView({ block: 'start' });
+  };
+  stacked.addEventListener('change', layout);
+  addEventListener('hashchange', openAddress);
   games.forEach((g) => flipTo(g.flaps, g.name, true));
-  flipTo(title, '', true);
-  show(fromAddress() || games[0]);
+  layout();
+  if (stacked.matches && fromAddress()) openAddress();
 })();
 </script>
 </body>
