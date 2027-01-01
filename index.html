@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Apps and games by Lars Ghezzi – all projects at a glance.">
   <meta name="theme-color" content="#ffcb05">
   <title>Lars Ghezzi</title>
-  <link rel="icon" type="image/png" href="pic/icon.png">
-  <link rel="apple-touch-icon" href="pic/icon.png">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
   <link rel="preload" href="fonts/b612-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/b612-mono-bold.woff2" as="font" type="font/woff2" crossorigin>
 
@@ -138,7 +139,15 @@
     .screen-top { display: flex; align-items: center; gap: 16px; padding: 12px 16px; color: var(--black); background: var(--yellow); font-weight: 700; }
     .screen-top b { font-size: 44px; line-height: 1; letter-spacing: -0.02em; }
     .screen-top span { font-size: 18px; line-height: 1.25; }
-    .screen img { display: block; width: 100%; height: auto; aspect-ratio: 1024 / 500; object-fit: cover; background: #0b0c0e; }
+    .screen iframe, .trailer-preview { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; background: #0b0c0e; }
+    .trailer-preview { position: relative; padding: 0; overflow: hidden; }
+    .trailer-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .trailer-preview::before, .trailer-preview::after {
+      content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1;
+    }
+    .trailer-preview::before { width: 68px; height: 48px; border-radius: 12px; background: #171717e6; }
+    .trailer-preview::after { margin-left: 2px; border: 11px solid transparent; border-left: 18px solid white; border-right: 0; }
+    .trailer-preview:is(:hover, :focus-visible)::before { background: #e00000; }
     .screen-text { padding: 20px 16px 18px; }
     .screen h2 { margin: 0; color: #ffffff; font-size: 25px; }
     .screen .flaps i { height: 42px; font-size: 25px; }
@@ -231,103 +240,103 @@
           href        the game's redirect page
           data-gate   A Politics and law, B Tycoons, C Arcade and puzzle, D Focus
           data-date   release date as YEAR-MONTH-DAY
-          data-pic    picture, 1024 x 500 pixels
+          data-video  YouTube video ID
           data-ios / data-play   store links (leave one out and its button disappears)
           data-text   one short sentence for the screen at the gate
         Gate numbers, the number of games and the "New" remark update by themselves.
       -->
       <ul class="rows" id="rows" aria-label="Games">
-        <li><a class="row" href="snowline.html" data-gate="B" data-date="2026-12-09" data-pic="pic/snowline.png"
+        <li><a class="row" href="snowline.html" data-gate="B" data-date="2026-12-09" data-video="6MfYE0yE6Ks"
           data-ios="https://apps.apple.com/us/app/snowline-ski-resort-tycoon/id6844687601"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.snowline"
           data-text="Run one company. Share one valley.">
           <b>SnowLine</b> <span>Ski Resort Tycoon</span></a></li>
-        <li><a class="row" href="airport.html" data-gate="B" data-date="2026-12-07" data-pic="pic/airport.png"
+        <li><a class="row" href="airport.html" data-gate="B" data-date="2026-12-07" data-video="FJjtOz6HA-s"
           data-ios="https://apps.apple.com/de/app/airport-manager-tycoon-builder/id6839100279"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.airporttycoon"
           data-text="Grow a small airfield into an international hub.">
           <b>Airport Manager</b> <span>Tycoon Builder</span></a></li>
-        <li><a class="row" href="dartstar.html" data-gate="C" data-date="2026-11-03" data-pic="pic/dartstar.png"
+        <li><a class="row" href="dartstar.html" data-gate="C" data-date="2026-11-03" data-video="WcqA-sfVKj8"
           data-ios="https://apps.apple.com/de/app/darts-star-world-champion/id6818799647"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.dartstar"
           data-text="Swipe to throw, train hard and rise to world champion.">
           <b>Darts Star</b> <span>Player Career</span></a></li>
-        <li><a class="row" href="hotelempire.html" data-gate="B" data-date="2026-09-01" data-pic="pic/hotelempire.png"
+        <li><a class="row" href="hotelempire.html" data-gate="B" data-date="2026-09-01" data-video="_JqJ3WjlSw8"
           data-ios="https://apps.apple.com/de/app/hotel-empire-tycoon-manager/id6806598506"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.hotelempire"
           data-text="Design luxury hotels and expand across the city.">
           <b>Hotel Empire</b> <span>Tycoon Manager</span></a></li>
-        <li><a class="row" href="electioncraft.html" data-gate="A" data-date="2026-06-05" data-pic="pic/electioncraft.png"
+        <li><a class="row" href="electioncraft.html" data-gate="A" data-date="2026-06-05" data-video="ymu06QojV5s"
           data-ios="https://apps.apple.com/de/app/electioncraft-campaignmanager/id6775523865"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.electioncraft"
           data-text="Debates, swing states, election night: run the campaign.">
           <b>ElectionCraft</b> <span>Campaign Manager</span></a></li>
-        <li><a class="row" href="spacetrader.html" data-gate="B" data-date="2026-06-02" data-pic="pic/spacetrader.png"
+        <li><a class="row" href="spacetrader.html" data-gate="B" data-date="2026-06-02" data-video="AlexGu2uhlE"
           data-ios="https://apps.apple.com/de/app/stellar-dealer-space-trader/id6775421447"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.spacetrader"
           data-text="Trade across 16 worlds, dodge pirates, upgrade your ship.">
           <b>Stellar Dealer</b> <span>Space Trader</span></a></li>
-        <li><a class="row" href="conclave.html" data-gate="A" data-date="2026-05-25" data-pic="pic/conclave.png"
+        <li><a class="row" href="conclave.html" data-gate="A" data-date="2026-05-25" data-video="0w-bF_0uRQg"
           data-ios="https://apps.apple.com/de/app/conclave-pope-simulator/id6770325623"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.popesimulator"
           data-text="You are the new Pope. Now survive your own cardinals.">
           <b>Conclave</b> <span>Pope Simulator</span></a></li>
-        <li><a class="row" href="mayorsim.html" data-gate="A" data-date="2026-05-25" data-pic="pic/mayorsim.png"
+        <li><a class="row" href="mayorsim.html" data-gate="A" data-date="2026-05-25" data-video="G_2shSqrBEk"
           data-ios="https://apps.apple.com/de/app/mayor-simulator-run-your-city/id6770686252"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.mayorsim"
           data-text="Swipe decisions, build your city, win re-election.">
           <b>Mayor Simulator</b> <span>Run your city</span></a></li>
-        <li><a class="row" href="yourhonor.html" data-gate="A" data-date="2026-05-25" data-pic="pic/honor.png"
+        <li><a class="row" href="yourhonor.html" data-gate="A" data-date="2026-05-25" data-video="EhDfHL-Sj4c"
           data-ios="https://apps.apple.com/de/app/your-honor-judge-simulator/id6770559149"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.yourhonor"
           data-text="Read the case, examine the evidence, deliver your verdict.">
           <b>Your Honor</b> <span>Judge Simulator</span></a></li>
-        <li><a class="row" href="musictycoon.html" data-gate="B" data-date="2026-05-25" data-pic="pic/musictycoon.png"
+        <li><a class="row" href="musictycoon.html" data-gate="B" data-date="2026-05-25" data-video="-tOw2JBN8Xk"
           data-ios="https://apps.apple.com/de/app/music-tycoon-label-manager/id6770519881"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.musictycoon"
           data-text="Sign artists, release songs, plan tours and climb the charts.">
           <b>Music Tycoon</b> <span>Label Manager</span></a></li>
-        <li><a class="row" href="wardentycoon.html" data-gate="B" data-date="2026-05-25" data-pic="pic/warden.png"
+        <li><a class="row" href="wardentycoon.html" data-gate="B" data-date="2026-05-25" data-video="1yXPZa5DAcA"
           data-ios="https://apps.apple.com/de/app/warden-tycoon-prison-manager/id6772315841"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.wardentycoon"
           data-text="Build, manage and expand your own prison.">
           <b>Warden Tycoon</b> <span>Prison Manager</span></a></li>
-        <li><a class="row" href="loop-looters.html" data-gate="C" data-date="2026-05-17" data-pic="pic/loop_looters.png"
+        <li><a class="row" href="loop-looters.html" data-gate="C" data-date="2026-05-17" data-video="fyiaCNC_ZAw"
           data-ios="https://apps.apple.com/de/app/loop-looters-echo-hunt/id6768355627"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.loop_looters"
           data-text="Plan clever heists with echoes of your own past runs.">
           <b>Loop Looters</b> <span>Echo Hunt</span></a></li>
-        <li><a class="row" href="foldings.html" data-gate="C" data-date="2026-05-17" data-pic="pic/foldings.png"
+        <li><a class="row" href="foldings.html" data-gate="C" data-date="2026-05-17" data-video="YLBULqC0vFw"
           data-ios="https://apps.apple.com/de/app/foldings-puzzle-runner/id6768348825"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.foldings"
           data-text="Fold the paper world and find the path.">
           <b>Foldings</b> <span>Puzzle Runner</span></a></li>
-        <li><a class="row" href="govcraft.html" data-gate="A" data-date="2026-04-20" data-pic="pic/govcraft.png"
+        <li><a class="row" href="govcraft.html" data-gate="A" data-date="2026-04-20" data-video="uC7E-wijwKs"
           data-ios="https://apps.apple.com/de/app/govcraft-president-simulator/id6762558592"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.govcraft"
           data-text="Set policies, manage the budget and win over voters.">
           <b>GovCraft</b> <span>President Simulator</span></a></li>
-        <li><a class="row" href="skyempire.html" data-gate="B" data-date="2026-04-01" data-pic="pic/skyempire.png"
+        <li><a class="row" href="skyempire.html" data-gate="B" data-date="2026-04-01" data-video="6jHXdHVCqQA"
           data-ios="https://apps.apple.com/de/app/sky-empire-air-tycoon-manager/id6761630409"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.skyempire"
           data-text="Manage routes, fleets and profits worldwide.">
           <b>Sky Empire</b> <span>Airline Tycoon</span></a></li>
-        <li><a class="row" href="focus-king.html" data-gate="D" data-date="2026-03-24" data-pic="pic/king.png"
+        <li><a class="row" href="focus-king.html" data-gate="D" data-date="2026-03-24" data-video="BLrflLiUdog"
           data-ios="https://apps.apple.com/de/app/focus-king-stay-sharp-king/id6759491003"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.focusking"
           data-text="A focus timer to rule your time.">
           <b>Focus King</b> <span>Stay sharp, King</span></a></li>
-        <li><a class="row" href="focus-queen.html" data-gate="D" data-date="2026-03-22" data-pic="pic/queen.png"
+        <li><a class="row" href="focus-queen.html" data-gate="D" data-date="2026-03-22" data-video="KOaSwIQqbRo"
           data-ios="https://apps.apple.com/de/app/focus-queen-stay-slay-queen/id6759491117"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.focusqueen"
           data-text="A focus timer with a crown on it.">
           <b>Focus Queen</b> <span>Stay slay, Queen</span></a></li>
-        <li><a class="row" href="airlineops.html" data-gate="B" data-date="2026-03-16" data-pic="pic/airops.png"
+        <li><a class="row" href="airlineops.html" data-gate="B" data-date="2026-03-16" data-video="wQEY1zpl8js"
           data-ios="https://apps.apple.com/de/app/airlineops-schedule-manager/id6759453643"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.airops"
           data-text="Master the schedule. Conquer the chaos.">
           <b>AirlineCEO</b> <span>Schedule Manager</span></a></li>
-        <li><a class="row" href="focus-garden.html" data-gate="D" data-date="2026-03-15" data-pic="pic/garden.png"
+        <li><a class="row" href="focus-garden.html" data-gate="D" data-date="2026-03-15" data-video="FSFm8ruwLys"
           data-ios="https://apps.apple.com/de/app/focus-garden-time-your-growth/id6759491081"
           data-play="https://play.google.com/store/apps/details?id=ch.larsghezzi.focusgarden"
           data-text="Stay focused and watch your garden grow.">
@@ -338,7 +347,7 @@
     <!-- The screen at the gate: filled in by the script below -->
     <aside class="screen" id="screen" aria-live="polite">
       <div class="screen-top"><b id="s-gate"></b> <span id="s-zone"></span></div>
-      <img id="s-pic" alt="" width="1024" height="500">
+      <div id="s-player"></div>
       <div class="screen-text">
         <h2><span class="sr-only" id="s-name"></span><span class="flaps" id="s-flaps" aria-hidden="true"></span></h2>
         <p class="screen-type" id="s-type"></p>
@@ -383,10 +392,10 @@
 
 
   const games = [...document.querySelectorAll('.row')].map((row) => {
-    const { gate, date, pic, ios, play, text } = row.dataset;
+    const { gate, date, video, ios, play, text } = row.dataset;
     const [year, month, day] = date.split('-').map(Number);
     return {
-      row, gate, pic, ios, play, text,
+      row, gate, video, ios, play, text,
       id: row.getAttribute('href').replace(/\.html$/, ''),
       name: row.querySelector('b').textContent.trim(),
       type: row.querySelector('span').textContent.trim(),
@@ -456,9 +465,6 @@
     g.row.setAttribute('aria-label', g.name + ', ' + g.type + ', ' + g.since + ', gate ' + g.no + (g.isNew ? ', new' : ''));
     g.flaps = flapBoard(flaps);
 
-    const preload = () => { new Image().src = g.pic; };
-    g.row.addEventListener('pointerenter', preload, { once: true });
-    g.row.addEventListener('focus', preload, { once: true });
     g.row.addEventListener('click', (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // open in a new tab as usual
       e.preventDefault();
@@ -481,6 +487,7 @@
       current.row.removeAttribute('aria-current');
       current.row.setAttribute('aria-expanded', 'false');
     }
+    $('s-player').replaceChildren();
     current = null;
     gateScreen.hidden = true;
   };
@@ -501,8 +508,41 @@
 
     $('s-gate').textContent = g.no;
     $('s-zone').textContent = zones[g.gate];
-    $('s-pic').src = g.pic;
-    $('s-pic').alt = g.name + ', ' + g.type;
+    const player = $('s-player');
+    const preview = make('button', 'trailer-preview');
+    preview.type = 'button';
+    preview.setAttribute('aria-label', 'Play ' + g.name + ' trailer muted');
+    const thumbnail = make('img');
+    thumbnail.alt = '';
+    const base = 'https://i.ytimg.com/vi/' + g.video + '/';
+    thumbnail.onerror = () => {
+      thumbnail.onerror = null;
+      thumbnail.src = base + 'hqdefault.jpg';
+    };
+    thumbnail.src = base + 'sddefault.jpg';
+    preview.append(thumbnail);
+    preview.addEventListener('click', () => {
+      // A file: document cannot provide the HTTP referrer required by YouTube.
+      if (!['https:', 'http:'].includes(location.protocol)) {
+        const hint = make('p', 'screen-text', 'For local video playback, start Vorschau.py from the extracted archive and use the page it opens.');
+        hint.setAttribute('role', 'status');
+        player.replaceChildren(hint);
+        return;
+      }
+      const frame = make('iframe');
+      frame.title = g.name + ' – YouTube trailer';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      const embed = new URL('https://www.youtube-nocookie.com/embed/' + g.video);
+      embed.search = new URLSearchParams({
+        origin: location.origin, autoplay: '1', mute: '1', playsinline: '1'
+      });
+      frame.src = embed.href;
+      player.replaceChildren(frame);
+      frame.focus();
+    }, { once: true });
+    player.replaceChildren(preview);
     $('s-name').textContent = g.name;
     $('s-type').textContent = g.type;
     $('s-line').textContent = g.text;
